@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Win32;
 using MyEshop.Data.Repositories;
 using MyEshop.Models;
 
@@ -35,11 +37,11 @@ namespace MyEshop.Controllers
                 return View(register);
             }
 
-            if (_userRepository.IsExistUserByEmail(register.Email.ToLower()))
-            {
-                ModelState.AddModelError("Email","ایمیل وارد شده قبلا ثبت نام کرده است");
-                return View(register);
-            }
+            //if (_userRepository.IsExistUserByEmail(register.Email.ToLower()))
+            //{
+            //    ModelState.AddModelError("Email","ایمیل وارد شده قبلا ثبت نام کرده است");
+            //    return View(register);
+            //}
 
             Users user = new Users()
             {
@@ -50,8 +52,15 @@ namespace MyEshop.Controllers
             };
 
             _userRepository.AddUser(user);
-
             return View("SuccessRegister",register);
+        }
+        public IActionResult VerifyEmail(string email)
+        {
+            if (_userRepository.IsExistUserByEmail(email.ToLower()))
+            {
+                return Json($"ایمیل {email} تکراری است");
+            }
+            return Json(true);
         }
 
         #endregion
@@ -82,7 +91,7 @@ namespace MyEshop.Controllers
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
                 new Claim(ClaimTypes.Name, user.Email),
-               // new Claim("CodeMeli", user.Email),
+                new Claim("IsAdmin", user.IsAdmin.ToString()),
 
             };
             var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);

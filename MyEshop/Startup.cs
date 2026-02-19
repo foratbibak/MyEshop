@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -32,8 +33,10 @@ namespace MyEshop
 
             #region Db Context
 
+            //services.AddDbContext<MyEshopContext>(options =>
+            //    { options.UseSqlServer("Data Source =.;Initial Catalog=SharpITShop_Db;Integrated Security=true"); });
             services.AddDbContext<MyEshopContext>(options =>
-                { options.UseSqlServer("Data Source =.;Initial Catalog=SharpITShop_Db;Integrated Security=true"); });
+            { options.UseSqlServer("Data Source =.;Initial Catalog=SharpITShop_Db;Integrated Security=true"); });
 
             #endregion
 
@@ -74,6 +77,21 @@ namespace MyEshop
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.Use(async (context, next) =>
+            {
+                if (context.Request.Path.StartsWithSegments("/Admin"))
+                {
+                    if (!context.User.Identity.IsAuthenticated)
+                    {
+                        context.Response.Redirect("/Account/Login");
+                    }
+                    else if (!bool.Parse(context.User.FindFirstValue("IsAdmin")))
+                    {
+                        context.Response.Redirect("/Account/Login");
+                    }
+                }
+                await next.Invoke();
+            });
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapRazorPages();

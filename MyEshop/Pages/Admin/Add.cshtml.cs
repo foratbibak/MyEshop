@@ -21,12 +21,15 @@ namespace MyEshop.Pages.Admin
 
         [BindProperty]
         public AddEditProductViewModel Product { get; set; }
+        [BindProperty]
+        public List<int> selectedGroups { get; set; }
         public void OnGet()
         {
-
+            Product = new AddEditProductViewModel()
+            {
+                Categories = _context.Categories.ToList()
+            };
         }
-
-
         public IActionResult OnPost()
         {
             if (!ModelState.IsValid)
@@ -63,6 +66,19 @@ namespace MyEshop.Pages.Admin
                 {
                     Product.Picture.CopyTo(stream);
                 }
+            }
+            if (selectedGroups.Any() && selectedGroups.Count > 0)
+            {
+                foreach (var gr in selectedGroups)
+                {
+                    _context.CategoryToProducts.Add(new CategoryToProduct()
+                    {
+                        CategoryId=gr,
+                        ProductId=pro.Id,
+                    });
+                }
+                _context.SaveChanges();
+
             }
 
 

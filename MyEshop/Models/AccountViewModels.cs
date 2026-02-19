@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-
+using Microsoft.AspNetCore.Mvc;
 namespace MyEshop.Models
 {
     public class RegisterViewModel
@@ -13,11 +13,13 @@ namespace MyEshop.Models
         [EmailAddress]
         [Display(Name = "ایمیل")]
         [Required(ErrorMessage = "لطفا {0} را وارد کنید ")]
+        [Remote("VerifyEmail", "Account")]
         public string Email { get; set; }
         [Required(ErrorMessage = "لطفا {0} را وارد کنید ")]
         [MaxLength(50)]
         [DataType(DataType.Password)]
         [Display(Name = "کلمه عبور")]
+        [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,20}$", ErrorMessage = "کلمه عبور باید شامل حرف و عدد باشد")]
         public string Password { get; set; }
 
         [Required(ErrorMessage = "لطفا {0} را وارد کنید ")]

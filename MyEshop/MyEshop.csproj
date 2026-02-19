@@ -31,6 +31,8 @@
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.0.0" />
 
     <PackageReference Include="System.Xml.XPath.XmlDocument" Version="4.3.0" />
+
+    <PackageReference Include="ZarinPalSandbox" Version="2.0.4" />
   </ItemGroup>
 
 </Project>
